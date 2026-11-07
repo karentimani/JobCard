@@ -1,0 +1,11 @@
+Senior Cloud Security Engineer - Fortis Systems
+Remote
+
+Fortis protects the cloud accounts of 60 enterprise customers. You will run security reviews, automate compliance checks, and respond to incidents.
+
+6+ years of experience in security engineering, 3 of them in cloud.
+
+Must have: AWS, IAM, Terraform, Python, SIEM.
+Nice to have: Kubernetes security.
+
+Salary: $95k-$120k per year.

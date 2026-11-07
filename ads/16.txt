@@ -1,0 +1,11 @@
+Data Engineer - Meridian Telecom
+Onsite, Beirut
+
+Meridian Telecom handles 5 million call records a day. We need a data engineer to build and maintain the pipelines that feed our analytics team.
+
+2-4 years of experience building data pipelines.
+
+Must have: Python, SQL, Airflow, Spark, AWS S3.
+Nice to have: dbt.
+
+Salary: 45,000 - 60,000 USD / year.

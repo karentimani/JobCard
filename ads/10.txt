@@ -1,0 +1,12 @@
+Full-Stack Developer (React + FastAPI)
+Remote, worldwide
+Tidewater Software
+
+We are a product studio with 20 people. You will build features end to end: React on the front, FastAPI on the back, PostgreSQL in the middle.
+
+You have around 4 years of experience and are comfortable owning a feature from idea to production.
+
+Must have: React, TypeScript, FastAPI, PostgreSQL, Docker.
+Nice to have: Redis, Playwright.
+
+Salary: $2,500 - $3,500 / month.

@@ -1,0 +1,10 @@
+Python Developer - Nimbus Retail Tech
+Beirut, onsite (5 days a week)
+
+Nimbus Retail Tech is a software house that builds internal systems for supermarket chains. We are growing our backend team and need a Python developer who can work on existing projects and deliver new features.
+
+You should have at least 2 years of experience with Python.
+
+Must have: Python, Django, MySQL, REST APIs, Git.
+
+Compensation: competitive, to be discussed at interview. Send your CV to jobs@nimbusretail.example.

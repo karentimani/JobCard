@@ -1,0 +1,11 @@
+Senior AI Engineer (LLM Applications) - Kestrel Labs
+Hybrid, Beirut (2 days in office)
+
+Kestrel Labs builds AI assistants for law firms. You will design retrieval pipelines, evaluate answer quality, and keep costs and latency under control.
+
+5+ years of software engineering, including at least 1 year building with language models.
+
+Must have: Python, FastAPI, RAG, vector databases, Docker.
+Nice to have: LangGraph, Azure.
+
+Salary: $3,500 - $5,000 / month.

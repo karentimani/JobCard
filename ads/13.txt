@@ -1,0 +1,11 @@
+Technical Lead (Java) - Harbor Insurance Tech
+Hybrid, Amman (3 days in office)
+
+Harbor Insurance Tech is rebuilding its claims platform. As technical lead you will set the architecture, review designs, and guide a team of 8 engineers.
+
+8+ years of experience, with at least 2 years leading a team.
+
+Must have: Java, Spring Boot, Kafka, PostgreSQL, Kubernetes.
+Nice to have: Domain knowledge of insurance.
+
+Salary: up to $8,000 / month depending on experience.

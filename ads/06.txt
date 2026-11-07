@@ -1,0 +1,11 @@
+Senior Machine Learning Engineer - Auralis AI
+Fully remote
+
+Auralis builds speech recognition models for call centres. You will train, evaluate, and deploy models that process 10,000 hours of audio per week.
+
+We want someone with 5+ years of experience in applied machine learning who has shipped models to production.
+
+Must have: Python, PyTorch, MLOps, Docker, SQL.
+Nice to have: Rust.
+
+Salary: EUR 85,000 - 110,000 per year.

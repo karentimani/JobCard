@@ -1,0 +1,11 @@
+QA Automation Engineer - Orbit Mobile
+Onsite - Beirut
+
+Orbit Mobile makes a banking app used by 300,000 customers. We need a QA engineer to write automated tests for every release and keep our release process safe.
+
+Experience: 3 years in test automation.
+
+Required skills: Selenium, Pytest, Python, Jenkins, SQL.
+Nice to have: Appium.
+
+Salary: 1300-1700 USD monthly (net).

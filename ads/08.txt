@@ -1,0 +1,11 @@
+AI & Automation Specialist - Brightway Logistics
+Hybrid, Beirut (3 days remote)
+
+Brightway moves goods between 14 ports. We want to remove manual work from our operations team using automation and language models.
+
+You will design workflows, connect systems through webhooks and APIs, and add LLM steps to classify and summarise incoming emails. About 2 years of experience in automation or software development is expected.
+
+Must have: n8n, Python, webhooks, JSON, LLM APIs, Git.
+Nice to have: Make, MCP.
+
+Salary: $1,200 - $1,800 a month.

@@ -1,0 +1,10 @@
+Junior Mobile Developer (Flutter) - Savannah Apps
+Onsite, Beirut
+
+Savannah Apps builds mobile apps for restaurants and gyms. We are hiring a junior developer who wants to grow quickly. You will work with a senior mentor on two apps.
+
+0-1 years of experience. Fresh graduates are welcome.
+
+Must have: Flutter, Dart, Firebase, REST APIs.
+
+Salary: $800 - $1,100.

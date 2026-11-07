@@ -1,0 +1,8 @@
+Backend Engineer (Python) - Cedar Labs
+Beirut, hybrid (3 days in office)
+
+We're looking for an engineer with 3+ years of Python and FastAPI. You'll own our billing service and on-call rotation.
+
+Must have: Python, FastAPI, PostgreSQL, Docker. Nice to have: Kafka.
+
+Salary: $1,800 - $2,400 / month.

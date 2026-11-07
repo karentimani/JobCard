@@ -1,0 +1,11 @@
+Junior Python Developer (Internship-to-Hire) - Greenfield Labs
+Hybrid, Beirut (3 days in office)
+
+A 6-month paid internship that turns into a full job if it goes well. You will fix bugs, write small features, and learn how a real backend team works.
+
+No experience required, but you should have built at least one small Python project.
+
+Must have: Python, Git, SQL.
+Nice to have: FastAPI.
+
+Stipend: $400/month during the internship.

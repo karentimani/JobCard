@@ -1,0 +1,11 @@
+How we cut our deploy time by 60%
+
+Posted by the Platform Team, March 2026
+
+Last year our deploys took 25 minutes. Developers waited, context-switched, and sometimes forgot what they had shipped. This post explains what we changed.
+
+First, we moved our build cache from a shared disk to object storage. That alone saved 6 minutes. Second, we split our test suite into four parallel jobs. Third, we stopped rebuilding Docker images that had not changed.
+
+The result: median deploy time dropped from 25 minutes to 10. Support tickets about slow releases fell from 31 a month to 9. Developers told us in our survey that they felt more confident shipping on Fridays.
+
+If you want to read more about our build system, see our engineering handbook. Thanks for reading, and subscribe to our newsletter for the next post.

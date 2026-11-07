@@ -1,0 +1,12 @@
+DevOps Engineer
+Remote (any time zone within +/- 3 hours of UTC)
+Northwind Cloud, 85 employees, founded 2016
+
+We help SaaS startups run reliable infrastructure. You will own our CI/CD pipelines, manage client Kubernetes clusters, and write infrastructure as code.
+
+Experience: 3-5 years in a DevOps or SRE role.
+
+Must have: Docker, Kubernetes, Terraform, GitHub Actions, Linux.
+Nice to have: AWS certification.
+
+Salary range: $70k - $90k per year.

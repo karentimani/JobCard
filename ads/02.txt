@@ -1,0 +1,11 @@
+Senior Backend Engineer - Paylane (Fintech)
+Onsite, Dubai
+
+Paylane processes over 2 million payments a month for merchants across the Gulf. We need a senior backend engineer to lead the design of our payments API.
+
+You have 6+ years of backend experience and have run services in production. You will review code, mentor two mid-level engineers, and join the on-call rotation.
+
+Requirements: Node.js, TypeScript, PostgreSQL, Redis, AWS.
+Nice to have: Kubernetes.
+
+Compensation: $4,500 - $6,000 per month, plus health insurance.

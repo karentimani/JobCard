@@ -1,0 +1,11 @@
+Junior Frontend Developer - Pixel & Co
+Remote (Europe and Middle East time zones)
+
+Pixel & Co builds websites and web apps for small businesses. We are a team of 12 and we are looking for a junior frontend developer to join us.
+
+What you'll do: build pages from Figma designs, fix UI bugs, and learn from our senior developers. You do not need a lot of experience: 0-1 years is fine.
+
+Must have: React, JavaScript, HTML, CSS, Git.
+Nice to have: TypeScript.
+
+Salary: $900 - $1,200 / month.
