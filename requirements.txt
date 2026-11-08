@@ -2,3 +2,4 @@ openai
 anthropic
 python-dotenv
 pydantic>=2.7
+anthropic>=1.0

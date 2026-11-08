@@ -1,7 +1,9 @@
 import os
 import openai
+import anthropic
 from dotenv import load_dotenv
 from pydantic import BaseModel
+from functools import lru_cache
 
 load_dotenv()
 
@@ -70,6 +72,57 @@ def _require(name:str) -> str:
     if not value or value.startswith("your-"):
         raise RuntimeError(f"{name} is not set — fill it in the repo .env ")
     return value
+
+@lru_cache(maxsize = 1)
+def _client() -> openai.OpenAI | anthropic.Anthropic:
+    if PROVIDER == "anthropic":
+        return anthropic.Anthropic(api_key=_require("ANTHROPIC_API_KEY"))
+    return openai.OpenAI(api_key=_require("OPENAI_API_KEY"))
+
+def _anthropic_kwargs(messages: list[dict], model:str, max_output_tokens: int) -> dict:
+    """OpenAI-style messages -> Messages API arguments. No `temperature`:
+    current Claude models reject sampling params.
+
+    The rest of the code always builds OpenAI-style message lists. This
+    function is the adapter: Anthropic wants the system text in its own
+    `system` argument instead of as a message with role "system"."""
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+    kwargs: dict = {
+        "model": model,
+        "max_tokens": max(max_output_tokens, ANTHROPIC_MIN_MAX_TOKENS),
+        "messages": [m for m in messages if m["role"] != "system"],
+    }
+    if system:
+        kwargs["system"] = system
+    if ANTHROPIC_EFFORT:
+        kwargs["output_config"] = {"effort": ANTHROPIC_EFFORT}
+    return kwargs
+
+def structured_completion(messages: list[dict], response_model:type[BaseModel], model: str | None= None, tempreture: float= 0.0, max_output_tokens: int = 1024)-> tuple[BaseModel, Usage]:
+    """One LLM call that must return a valid `response_model` instance.
+
+    Uses the provider's structured-output mode (json_schema). Provider
+    exceptions never escape this module; they're mapped to taxonomy codes:
+    rate limits and timeouts get their own codes, every other provider error
+    (a bad key, a bad request, a content filter) is INTERNAL_UNEXPECTED.
+
+    Structured outputs, in one line: instead of asking "please reply in JSON"
+    and hoping, we send the provider the exact schema and it only produces
+    replies that match it.
+    """
+    model = model or DEFAULT_MODEL
+    if PROVIDER == "anthropic":
+        return _anthropic_structured(messages, response_model, model, max_output_tokens)
+    try:
+        response = _client().beta.chat.completions.parse(
+            model = model,
+            messages = messages,
+            response_format = response_model,
+            tempreture = tempreture,
+            max_tokens = max_output_tokens,
+            extra_body=OPENROUTER_ROUTING if PROVIDER == "openrouter" else None,
+        )
+        except openai
 
 
 
