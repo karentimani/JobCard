@@ -4,6 +4,9 @@ import anthropic
 from dotenv import load_dotenv
 from pydantic import BaseModel
 from functools import lru_cache
+import errors
+import pydantic
+from collections.abc import Iterator
 
 load_dotenv()
 
@@ -26,7 +29,7 @@ PRICE_TABLE: dict[str,dict[str,float]] = {
     "claude-opus-5-5": {"input": 4.00, "output": 20.00},
     "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
     "claude-sonnet-5": {"input": 2.00, "output": 10.00},
-    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},  # prompts up to 100K tokens
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50}, 
     "claude-haiku-4-5": {"input": 1.00, "output": 5.00},
 }
 
@@ -122,8 +125,119 @@ def structured_completion(messages: list[dict], response_model:type[BaseModel], 
             max_tokens = max_output_tokens,
             extra_body=OPENROUTER_ROUTING if PROVIDER == "openrouter" else None,
         )
-        except openai
+    except openai.LengthFinishReasonError as exc:
+            raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, f"output truncated: {exc}") from exc
+    except openai.RateLimitError as exc:
+        raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+    except openai.APITimeoutError as exc:
+        raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+    except openai.APIError as exc:  
+        raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
+    
+    message = response.choices[0].message
+    if message.parsed is None: 
+        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, message.refusal or "no parsed output")
+  
+    return message.parsed, _usage(response.usage, model)
 
+def _anthropic_structured(messages: list[dict], response_model: type[BaseModel], model: str, max_output_tokens: int) -> tuple[BaseModel, Usage]:
+    """The Anthropic version of the call above. `messages.parse` sends the
+    Pydantic model as the output format and validates the reply into
+    `parsed_output`; the stop_reason checks name truncation and refusals."""
+    try:
+        response = _client.messages.parse(
+            **_anthropic_kwargs(messages,model,max_output_tokens),
+            output_format = response_model,
+        )
+    except anthropic.RateLimitError as exc:
+        raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+    except anthropic.APIConnectionError as exc: 
+        raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+    except anthropic.APIError as exc:  
+        raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
+    except pydantic.ValidationError as exc:
+        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, str(exc)) from exc
+    if response.stop_reason == "max_tokens":
+        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, "output truncated: hit max_tokens")
+    if response.stop_reason == "refusal" or response.parsed_output is None:
+        detail = "refused" if response.stop_reason == "refusal" else "no parsed output"
+        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, detail)
+    return response.parsed_output, _usage(response.usage, model)
+
+def text_completion(messages: list[dict], model: str | None = None, temperature: float = 0.0,max_output_tokens: int = 1024,) -> tuple[str, Usage]:
+    model = model or DEFAULT_MODEL
+    if PROVIDER == "anthropic":
+        try:
+            response = _client().messages.create(**_anthropic_kwargs(messages, model, max_output_tokens))
+        except anthropic.RateLimitError as exc:
+            raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+        except anthropic.APIConnectionError as exc:
+            raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+        except anthropic.APIError as exc:
+            raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
+        text = "".join(block.text for block in response.content if block.type == "text")
+        return text, _usage(response.usage, model)
+    try:
+        response = _client.chat.completion.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_output_tokens,
+        )
+    except openai.RateLimitError as exc:
+        raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+    except openai.APITimeoutError as exc:
+        raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+    except openai.APIError as exc: 
+        raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
+    return response.choices[0].message.content or "", _usage(response.usage, model)
+
+
+def stream_text(
+    messages: list[dict],
+    model: str | None = None,
+    temperature: float = 0.0,
+    max_output_tokens: int = 1024,
+) -> Iterator[str]:
+    """Yield text deltas as they arrive. Only ever used for the customer reply
+    (checkpoint 02+); machine output must never stream partially.
+
+    Streaming: the provider sends the reply in small pieces ("deltas") as the
+    model writes it, so a person sees words appear instead of waiting for the
+    whole answer. This is a generator: `yield` hands each piece to the caller's
+    for loop as soon as it arrives.
+
+    No Usage comes back: this version neither asks for stream usage nor
+    returns it, so a streamed call goes unpriced. Checkpoint 02 adds both."""
+    model = model or DEFAULT_MODEL
+    if PROVIDER == "anthropic":
+        try:
+            with _client().messages.stream(**_anthropic_kwargs(messages, model, max_output_tokens)) as stream:
+                yield from stream.text_stream
+        except anthropic.RateLimitError as exc:
+            raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+        except anthropic.APIConnectionError as exc:
+            raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+        except anthropic.APIError as exc:
+            raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
+        return
+    try:
+        stream = _client().chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_output_tokens,
+            stream=True,
+        )
+        for chunk in stream:
+            if chunk.choices and chunk.choices[0].delta.content:
+                yield chunk.choices[0].delta.content
+    except openai.RateLimitError as exc:
+        raise errors.JobCardError(errors.LLM_RATE_LIMITED, str(exc)) from exc
+    except openai.APITimeoutError as exc:
+        raise errors.JobCardError(errors.LLM_TIMEOUT, str(exc)) from exc
+    except openai.APIError as exc:  # auth, bad request, content filter, connection
+        raise errors.JobCardError(errors.INTERNAL_UNEXPECTED, f"{type(exc).__name__}: {exc}") from exc
 
 
 
