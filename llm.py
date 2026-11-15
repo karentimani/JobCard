@@ -10,7 +10,7 @@ from collections.abc import Iterator
 
 load_dotenv()
 
-PROVIDER = (os.getenv("LLM_PROVIDER") or "openai").strip().lower
+PROVIDER = (os.getenv("LLM_PROVIDER") or "openai").strip().lower()
 
 if PROVIDER not in {"openai", "anthropic"}:
     raise RuntimeError(f"LLM_PROVIDER={PROVIDER!r} is not supported — use 'azure', 'openai','anthropic'")
@@ -42,7 +42,7 @@ ANTHROPIC_EFFORT = (os.getenv("ANTHROPIC_EFFORT") or "").strip().lower() or None
 class Usage(BaseModel):
     '''Tokens and dollars from one LLM call. Callers add `cost_usd` up per card,
     so every run can report what it spent,'''
-
+    model: str
     prompt_tokens: int
     completion_tokens: int
     cost_usd: float
@@ -63,6 +63,7 @@ def _usage(response_usage, model:str) -> Usage:
         prompt, completion = response_usage.prompt_tokens, response_usage.completion_tokens
 
     return Usage(
+        model = model,
         prompt_tokens = prompt,
         completion_tokens = completion,
         cost_usd = _cost_usd(model, prompt, completion)
@@ -71,7 +72,7 @@ def _usage(response_usage, model:str) -> Usage:
 def _require(name:str) -> str:
     """An env var that must be set. A value still reading "your-..." is the .env.example
     placeholder, so it counts as unset"""
-    value = os.getenv(name or "").strip()
+    value = (os.getenv(name) or "").strip()
     if not value or value.startswith("your-"):
         raise RuntimeError(f"{name} is not set — fill it in the repo .env ")
     return value
@@ -101,7 +102,7 @@ def _anthropic_kwargs(messages: list[dict], model:str, max_output_tokens: int) -
         kwargs["output_config"] = {"effort": ANTHROPIC_EFFORT}
     return kwargs
 
-def structured_completion(messages: list[dict], response_model:type[BaseModel], model: str | None= None, tempreture: float= 0.0, max_output_tokens: int = 1024)-> tuple[BaseModel, Usage]:
+def structured_completion(messages: list[dict], response_model:type[BaseModel], model: str | None= None, temperature: float= 0.0, max_output_tokens: int = 1024)-> tuple[BaseModel, Usage]:
     """One LLM call that must return a valid `response_model` instance.
 
     Uses the provider's structured-output mode (json_schema). Provider
@@ -121,7 +122,7 @@ def structured_completion(messages: list[dict], response_model:type[BaseModel], 
             model = model,
             messages = messages,
             response_format = response_model,
-            tempreture = tempreture,
+            temperature = temperature,
             max_tokens = max_output_tokens,
             extra_body=OPENROUTER_ROUTING if PROVIDER == "openrouter" else None,
         )
@@ -145,7 +146,7 @@ def _anthropic_structured(messages: list[dict], response_model: type[BaseModel],
     Pydantic model as the output format and validates the reply into
     `parsed_output`; the stop_reason checks name truncation and refusals."""
     try:
-        response = _client.messages.parse(
+        response = _client().messages.parse(
             **_anthropic_kwargs(messages,model,max_output_tokens),
             output_format = response_model,
         )
@@ -178,7 +179,7 @@ def text_completion(messages: list[dict], model: str | None = None, temperature:
         text = "".join(block.text for block in response.content if block.type == "text")
         return text, _usage(response.usage, model)
     try:
-        response = _client.chat.completion.create(
+        response = _client().chat.completion.create(
             model=model,
             messages=messages,
             temperature=temperature,

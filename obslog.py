@@ -64,9 +64,9 @@ def classify_job(ad_txt:str,ad_id:str, request_id:str) -> tuple[TriageResult,flo
                 raise
             obslog.log_event(
                 "job.repair",
-                "ad_id": ad_id,
-                "attempt":attempt,
-                "detail":exc.detail
+                ad= ad_id,
+                attempt = attempt,
+                detail = exc.detail
             )
             messages.append(
                 {
@@ -84,13 +84,24 @@ def classify_job(ad_txt:str,ad_id:str, request_id:str) -> tuple[TriageResult,flo
             "job.compelted",
             request_id,
             ad = ad_id,
-            model = ,
+            model = usage.model,
             input_tokens = usage.prompt_tokens,
             output_tokens = usage.completion_tokens,
-            attempt = attempt
+            attempt = attempt,
             latency_ms = int((time.perf_counter() - started) *1000),
             cost_usd=usage.cost_usd,
         )
+        return result, cost_usd
+    obslog.log_event(
+        "job.failed",
+        request_id,
+        ad = ad_id,
+        internal_error_code = errors.REPAIR_EXHAUSTED,
+    )
+    raise errors.JobCardError(
+        errors.REPAIR_EXHAUSTED,
+        f"malformed output {MAX_REAIR_ATTEMPTSS+1} times"
+    )
 
 
 
