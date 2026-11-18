@@ -6,7 +6,7 @@ class JobCard(BaseModel):
     is_job_ad: bool
     title: str
     seniority: Literal["junior", "mid", "senior","unknown"]
-    work_mode: Literal["hybrid","remote","onsite","unknow"]
+    work_mode: Literal["hybrid","remote","onsite","unknown"]
     salary_min: int|None
     salary_max: int|None
     currency: str|None

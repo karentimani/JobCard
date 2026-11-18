@@ -54,7 +54,7 @@ def _cost_usd(model:str, prompt_tokens:int, completion_tokens:int) -> float:
         if not families:
             return 0.0
         prices = PRICE_TABLE[max(families,key=len)]
-    return (prompt_tokens*prices["input"] + completion_tokens*prices["output"])
+    return (prompt_tokens*prices["input"] + completion_tokens*prices["output"]) / 1_000_000
 
 def _usage(response_usage, model:str) -> Usage:
     if PROVIDER == "anthropic":
@@ -179,7 +179,7 @@ def text_completion(messages: list[dict], model: str | None = None, temperature:
         text = "".join(block.text for block in response.content if block.type == "text")
         return text, _usage(response.usage, model)
     try:
-        response = _client().chat.completion.create(
+        response = _client().chat.completions.create(
             model=model,
             messages=messages,
             temperature=temperature,
