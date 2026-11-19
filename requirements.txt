@@ -3,3 +3,5 @@ anthropic
 python-dotenv
 pydantic>=2.7
 pytest
+rich
+PyYAML
