@@ -4,7 +4,7 @@ import llm
 import time
 import obslog
 
-MAX_REAIR_ATTEMPTSS = 1 
+MAX_REPAIR_ATTEMPTS = 1 
 
 SYSTEM_PROMPT = """\
 Extract 1 job ad into ine JSON card. Extract only; write nothing else.
@@ -37,19 +37,30 @@ def classify_job(ad_txt:str,ad_id:str, request_id:str) -> tuple[JobCard,float]:
         {"role":"user", "content": _ad_as_txt(ad_txt)}
     ]
     cost_usd = 0.0
-    for attempt in range(1,MAX_REAIR_ATTEMPTSS+2):
+    for attempt in range(1, MAX_REPAIR_ATTEMPTS + 2):
         started = time.perf_counter()
         try:
             result, usage = llm.structured_completion(messages, JobCard)
         except errors.JobCardError as exc:
+            if exc.usage is not None:
+                cost_usd += exc.usage.cost_usd
             if exc.internal_error_code != errors.LLM_MALFORMED_OUTPUT:
+                obslog.log_event(
+                    "job.failed",
+                    request_id,
+                    ad=ad_id,
+                    internal_error_code=exc.internal_error_code,
+                    attempt=attempt,
+                )
                 raise
+            if attempt > MAX_REPAIR_ATTEMPTS:
+                break  # no repair left: the failure is logged after the loop
             obslog.log_event(
                 "job.repair",
                 request_id,
-                ad= ad_id,
-                attempt = attempt,
-                detail = exc.detail
+                ad=ad_id,
+                attempt=attempt,
+                detail=exc.detail,
             )
             messages.append(
                 {
@@ -62,26 +73,26 @@ def classify_job(ad_txt:str,ad_id:str, request_id:str) -> tuple[JobCard,float]:
             )
             continue
         cost_usd += usage.cost_usd
-
         obslog.log_event(
-            "job.compelted",
+            "job.completed",
             request_id,
-            ad = ad_id,
-            model = usage.model,
-            input_tokens = usage.prompt_tokens,
-            output_tokens = usage.completion_tokens,
-            attempt = attempt,
-            latency_ms = int((time.perf_counter() - started) *1000),
+            ad=ad_id,
+            model=usage.model,
+            input_tokens=usage.prompt_tokens,
+            output_tokens=usage.completion_tokens,
+            attempt=attempt,
+            latency_ms=int((time.perf_counter() - started) * 1000),
             cost_usd=usage.cost_usd,
         )
         return result, cost_usd
     obslog.log_event(
         "job.failed",
         request_id,
-        ad = ad_id,
-        internal_error_code = errors.REPAIR_EXHAUSTED,
+        ad=ad_id,
+        internal_error_code=errors.REPAIR_EXHAUSTED,
+        attempt=attempt,
     )
     raise errors.JobCardError(
         errors.REPAIR_EXHAUSTED,
-        f"malformed output {MAX_REAIR_ATTEMPTSS+1} times"
+        f"malformed output {MAX_REPAIR_ATTEMPTS + 1} times",
     )

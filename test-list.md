@@ -6,3 +6,8 @@
 - When the repair call also returns bad output, the result is REPAIR_EXHAUSTED and runs.jsonl has a line with that code.
 - When a repair happens, the cost adds up both calls.
 - An ad the model marks is_job_ad=false produces no card and the code NOT_A_JOB_AD.
+- When the first answer is malformed and the second is valid, the card is returned.
+- When the provider is rate limited, there is only one model call.
+- When a call fails, runs.jsonl has a job.failed line with the code.
+- The user message contains <ad> and </ad> around the ad text.
+

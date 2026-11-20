@@ -137,7 +137,7 @@ def structured_completion(messages: list[dict], response_model:type[BaseModel], 
     
     message = response.choices[0].message
     if message.parsed is None: 
-        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, message.refusal or "no parsed output")
+        raise errors.JobCardError(errors.LLM_MALFORMED_OUTPUT, message.refusal or "no parsed output",usage=_usage(response.usage, model))
   
     return message.parsed, _usage(response.usage, model)
 
