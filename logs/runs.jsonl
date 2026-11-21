@@ -1,0 +1,2 @@
+{"ts": "2026-11-21T09:56:43.514541+00:00", "request_id": "35d706f5", "event": "run started", "ad": "07"}
+{"ts": "2026-11-21T09:56:49.774198+00:00", "request_id": "35d706f5", "event": "job.completed", "ad": "07", "model": "gpt-4o-mini", "input_tokens": 720, "output_tokens": 71, "attempt": 1, "latency_ms": 6254, "cost_usd": 0.0001506}
