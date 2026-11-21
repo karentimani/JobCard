@@ -54,3 +54,10 @@ def test_an_ad_marked_not_a_job_ad_gets_the_not_a_job_ad_flag(make_card):
     )
     _, flags = _ground(card, "Five tips for writing better emails.")
     assert "NOT_A_JOB_AD" in flags
+
+def test_two_invented_salaries_are_both_dropped_and_flagged_once(make_card):
+    card = make_card(salary_min=5000, salary_max=6000)
+    result, flags = _ground(card, "Great team. Competitive pay.")
+    assert result.salary_min is None
+    assert result.salary_max is None
+    assert flags.count("SALARY_NOT_IN_TEXT") == 1

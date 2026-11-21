@@ -10,4 +10,4 @@
 - When the provider is rate limited, there is only one model call.
 - When a call fails, runs.jsonl has a job.failed line with the code.
 - The user message contains <ad> and </ad> around the ad text.
-
+- When both salaries are invented, both are dropped and the flag appears once
