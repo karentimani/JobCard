@@ -11,8 +11,13 @@ from rich.console import Console
 from rich.table import Table
 
 from ground import ground
+from match import match
+import yaml
 
 ADS_DIR = Path(__file__).resolve().parent / "ads"
+ME_PATH = Path(__file__).resolve().parent / "me.yaml"
+
+me = yaml.safe_load(ME_PATH.read_text(encoding="utf-8"))
 
 def _salary(card) -> str:
     low,high = card.salary_min, card.salary_max
@@ -29,7 +34,7 @@ def _salary(card) -> str:
 def main(ad_ids: list[str]) -> None:
     console = Console()
     table = Table(title = f"JobCard: {len(ad_ids)} ads")
-    for column in ("ad", "title", "mode", "salary", "flags", "request", "cost"):
+    for column in ("ad", "title", "mode", "salary", "flags", "request", "cost","score"):
         table.add_column(column)
 
     cards = skipped = failed = 0
@@ -37,7 +42,7 @@ def main(ad_ids: list[str]) -> None:
     for ad_id in ad_ids:
         path = ADS_DIR / f"{ad_id}.txt"
         if not path.exists():
-            table.add_row(ad_id,f"no file {path.name} in ads","-","-","-","-")
+            table.add_row(ad_id,f"no file {path.name} in ads","-","-","-","-","-","-")
             continue
         ad_text = path.read_text(encoding="utf-8")
         request_id = uuid.uuid4().hex[:8]
@@ -46,16 +51,18 @@ def main(ad_ids: list[str]) -> None:
             card, cost_usd = classify_job(ad_text, ad_id, request_id)
         except errors.JobCardError as exc:
             failed +=1
-            table.add_row(ad_id, f"FAILED ({exc.internal_error_code})", "-", "-", request_id, "-")
+            table.add_row(ad_id, f"FAILED ({exc.internal_error_code})", "-", "-", "-", request_id, "-", "-")
             console.print(f"{ad_id}: {errors.user_message(exc.internal_error_code)}")
             continue
         total_cost += cost_usd
         card, flags = ground(card, ad_text)
         if not card.is_job_ad:
             skipped += 1 
-            table.add_row(ad_id, "(not a job ad)", "-", "-","NOT_A_JOB_AD", request_id, f"${cost_usd:.5f}")
+            table.add_row(ad_id, "(not a job ad)", "-", "-","NOT_A_JOB_AD", request_id, f"${cost_usd:.5f}","-")
             continue
         cards += 1
+        score = match(card,me)
+        
         table.add_row(
             ad_id,
             card.title,
@@ -64,6 +71,8 @@ def main(ad_ids: list[str]) -> None:
             ", ".join(flags) or "-",
             request_id,
             f"${cost_usd:.5f}",
+            f"{score}%"
+
         )
  
     console.print(table)
