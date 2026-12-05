@@ -53,6 +53,7 @@ def classify_job(ad_txt:str,ad_id:str, request_id:str) -> tuple[JobCard,float]:
                     ad=ad_id,
                     internal_error_code=exc.internal_error_code,
                     attempt=attempt,
+                    detail=exc.detail
                 )
                 raise
             if attempt > MAX_REPAIR_ATTEMPTS:
