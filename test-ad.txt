@@ -1,0 +1,9 @@
+Junior AI Engineer (LLM Applications) - Nova Labs
+Beirut, hybrid (2 days in office)
+
+Nova Labs builds AI assistants for small law firms. We have 14 employees and were founded in 2021. You will help build retrieval pipelines and keep the assistants reliable, working next to a senior engineer. 0-1 years of experience is fine.
+
+Must have: Python, LLMs, RAG, Docker, Kubernetes, AWS.
+Nice to have: LangChain.
+
+Salary: $1,400 - $1,900 / month.
